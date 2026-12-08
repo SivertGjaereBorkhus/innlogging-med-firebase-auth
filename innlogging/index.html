@@ -11,6 +11,13 @@
 <body>
   <section id="logged-out-view">
     <div class="login-form">
+      <label for="first-name-inp">Fornavn:</label><br>
+      <input type="text" id="first-name-inp" name="first-name-inp">
+      <br>
+
+      <label for="last-name-inp">Etternavn:</label><br>
+      <input type="text" id="last-name-inp" name="last-name-inp">
+      <br>
       <label for="email-input">E-post:</label><br>
       <input type="email" id="email-input" name="email-input">
       <br>
@@ -29,6 +36,16 @@
   <section id="logged-in-view">
     <div class="container">
       <nav>
+        <h2>Registrer en hund</h2>
+        <label for="dog-name">Hundens navn:</label><br>
+        <input type="text" id="dog-name"><br>
+
+        <label for="dog-breed">Hundens rase:</label><br>
+        <input type="text" id="dog-breed"><br>
+
+        <label for="dog-dob">Hundens fødselsdato:</label><br>
+        <input type="text" id="dog-dob"><br>
+
         <button id="sign-out-btn">
           logg ut
         </button>

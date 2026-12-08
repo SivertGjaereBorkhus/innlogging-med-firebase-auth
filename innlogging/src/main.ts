@@ -5,7 +5,7 @@ import { initializeApp } from "firebase/app";
 
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "firebase/auth";
 
-import { getFirestore, collection, addDoc } from "firebase/firestore";
+import { getFirestore, collection, addDoc, doc, setDoc } from "firebase/firestore";
 
 
 const firebaseConfig = {
@@ -74,12 +74,23 @@ function authRegisterWithEmail() {
   const password: string = passwordInput!.value
 
   createUserWithEmailAndPassword(auth, email, password)
-    .then((userCredential) => {
+    .then(async (userCredential) => {
 
       const user = userCredential.user;
+      const firstName: string = firstNameInp!.value
+      const lastName: string = lastNameInp!.value
+      console.log(firstNameInp)
+      console.log(lastNameInp)
+      await setDoc(doc(db, "users", user.uid), {
+        firstName: firstName,
+        lastName: lastName,
+        email: user.email
+      })
+
       emailInput!.value = ""
       passwordInput!.value = ""
       showLoggedInView()
+      console.log(user.uid)
     })
 
     .catch((error) => {
