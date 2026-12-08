@@ -1,18 +1,13 @@
 import './style.css'
 
-// Import the functions you need from the SDKs you need
+
 import { initializeApp } from "firebase/app";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth";
-import {
-  getFirestore,
-  collection,
-  addDoc
-}
-  from "firebase/firestore";
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "firebase/auth";
+
+import { getFirestore, collection, addDoc } from "firebase/firestore";
+
+
 const firebaseConfig = {
   apiKey: "AIzaSyAbfKccVY-GRlbHRpO_wlF3_jXXrRUb97o",
   authDomain: "innlogging-f7a54.firebaseapp.com",
@@ -31,15 +26,18 @@ const db = getFirestore(app);
 /* === UI - Elementer === */
 const loggedInView = document.querySelector<HTMLDivElement>("#logged-in-view")
 const loggedOutView = document.querySelector<HTMLDivElement>("#logged-out-view")
+
 const signInBtn = document.querySelector<HTMLButtonElement>("#sign-in-btn")
 const registerBtn = document.querySelector<HTMLButtonElement>("#register-btn")
+const signOutBtn = document.querySelector<HTMLButtonElement>("#sign-out-btn")
+
 const emailInput = document.querySelector<HTMLInputElement>("#email-input")
 const passwordInput = document.querySelector<HTMLInputElement>("#password-input")
 
 /* === HENDELSESLYTTERE=== */
 signInBtn?.addEventListener("click", authSignInWithEmail)
 registerBtn?.addEventListener("click", authRegisterWithEmail)
-
+signOutBtn?.addEventListener("click", authSignOut)
 
 
 
@@ -51,20 +49,19 @@ showLoggedOutView()
 
 /* === FUNKSJONER === */
 function authSignInWithEmail() {
-  const email: string = emailInput.value
-  const password: string = passwordInput.value
+  const email: string = emailInput!.value
+  const password: string = passwordInput!.value
 
   console.log("Signed in with email")
   signInWithEmailAndPassword(auth, email, password)
     .then((userCredential) => {
-      // Signed in 
+
       const user = userCredential.user;
-      // ...
+
       showLoggedInView()
     })
     .catch((error) => {
-      const errorCode = error.code;
-      const errorMessage = error.message;
+      console.error(error.message)
     });
 
 
@@ -73,31 +70,38 @@ function authSignInWithEmail() {
 function authRegisterWithEmail() {
   console.log("Registrert")
 
-  const email: string = emailInput.value
-  const password: string = passwordInput.value
+  const email: string = emailInput!.value
+  const password: string = passwordInput!.value
 
   createUserWithEmailAndPassword(auth, email, password)
     .then((userCredential) => {
-      // Signed up 
+
       const user = userCredential.user;
-      // ...
+      emailInput!.value = ""
+      passwordInput!.value = ""
+      showLoggedInView()
     })
-  console.log("Registered with email")
+
     .catch((error) => {
-      const errorCode = error.code;
-      const errorMessage = error.message;
-      // ..
+      console.error(error.message)
     });
 
-  emailInput.value = ""
-  passwordInput.value = ""
+
 }
 
+function authSignOut() {
+  const auth = getAuth();
+  signOut(auth).then(() => {
+    showLoggedOutView()
+  }).catch((error) => {
+    console.error(error.message)
+  });
+}
 
 /** == UI-FUNKSJONER == */
 function showLoggedInView() {
-  loggedInView.style.display = "flex"
-  loggedOutView.style.display = "none"
+  loggedInView!.style.display = "flex"
+  loggedOutView!.style.display = "none"
 }
 
 function showLoggedOutView() {
@@ -105,11 +109,11 @@ function showLoggedOutView() {
     loggedInView.style.display = "none"
   }
   if (loggedOutView) {
-    loggedOutView.style.display = "none"
+    loggedOutView.style.display = "flex"
   }
 }
 
-/** == FIRESTORE-TING== */
+/** == FIRESTORE-TING == */
 //await addDoc(collection(db, "users"), {
 //  firstName: "Sivert",
 //  lastName: "Gjære Borkhus",
@@ -124,9 +128,9 @@ const addToDbBtn = document.querySelector<HTMLButtonElement>("#add-to-db-btn")
 addToDbBtn?.addEventListener("click", addToDb)
 
 async function addToDb() {
-  const firstName: string = firstNameInp.value
-  const lastName: string = lastNameInp.value
-  const noOfCats: number = Number(noOfCatsInp.value)
+  const firstName: string = firstNameInp!.value
+  const lastName: string = lastNameInp!.value
+  const noOfCats: number = Number(noOfCatsInp!.value)
 
   await addDoc(collection(db, "users"), {
     firstName: firstName,
