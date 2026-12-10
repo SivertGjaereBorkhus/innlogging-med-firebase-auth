@@ -3,7 +3,15 @@ import './style.css'
 
 import { initializeApp } from "firebase/app";
 
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "firebase/auth";
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  setPersistence,
+  browserLocalPersistence,
+  onAuthStateChanged
+} from "firebase/auth";
 
 import { getFirestore, collection, addDoc, doc, setDoc } from "firebase/firestore";
 
@@ -22,6 +30,11 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+setPersistence(auth, browserLocalPersistence)
+  .catch((error) => {
+    console.error("Persistence error:", error);
+  });
+
 
 /* === UI - Elementer === */
 const loggedInView = document.querySelector<HTMLDivElement>("#logged-in-view")
@@ -31,18 +44,38 @@ const signInBtn = document.querySelector<HTMLButtonElement>("#sign-in-btn")
 const registerBtn = document.querySelector<HTMLButtonElement>("#register-btn")
 const signOutBtn = document.querySelector<HTMLButtonElement>("#sign-out-btn")
 
+
 const emailInput = document.querySelector<HTMLInputElement>("#email-input")
 const passwordInput = document.querySelector<HTMLInputElement>("#password-input")
+
+const dogNameInput = document.querySelector<HTMLInputElement>("#dog-name-inp")
+const dogBreedInput = document.querySelector<HTMLInputElement>("#dog-breed-inp")
+const dogDobInput = document.querySelector<HTMLInputElement>("#dog-dob-inp")
+const registerDogBtn = document.querySelector<HTMLButtonElement>("#register-dog-btn")
+
+const firstNameInp = document.querySelector<HTMLInputElement>("#first-name-inp")
+const lastNameInp = document.querySelector<HTMLInputElement>("#last-name-inp")
+
+
 
 /* === HENDELSESLYTTERE=== */
 signInBtn?.addEventListener("click", authSignInWithEmail)
 registerBtn?.addEventListener("click", authRegisterWithEmail)
 signOutBtn?.addEventListener("click", authSignOut)
+registerDogBtn?.addEventListener("click", registerDog)
+
+
 
 
 
 /** === KJØREKODE === */
-showLoggedOutView()
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    showLoggedInView()
+  } else {
+    showLoggedOutView()
+  }
+})
 
 
 
@@ -79,8 +112,7 @@ function authRegisterWithEmail() {
       const user = userCredential.user;
       const firstName: string = firstNameInp!.value
       const lastName: string = lastNameInp!.value
-      console.log(firstNameInp)
-      console.log(lastNameInp)
+
       await setDoc(doc(db, "users", user.uid), {
         firstName: firstName,
         lastName: lastName,
@@ -124,28 +156,27 @@ function showLoggedOutView() {
   }
 }
 
-/** == FIRESTORE-TING == */
-//await addDoc(collection(db, "users"), {
-//  firstName: "Sivert",
-//  lastName: "Gjære Borkhus",
-//  noOfCats: 1
-//})
+async function registerDog() {
+  const user = auth.currentUser
 
-const firstNameInp = document.querySelector<HTMLInputElement>("#first-name-inp")
-const lastNameInp = document.querySelector<HTMLInputElement>("#last-name-inp")
-const noOfCatsInp = document.querySelector<HTMLInputElement>("#no-of-cats-inp")
-const addToDbBtn = document.querySelector<HTMLButtonElement>("#add-to-db-btn")
+  if (!user) {
+    console.error("Ingen bruker logget in")
+    return
+  }
 
-addToDbBtn?.addEventListener("click", addToDb)
+  const dogName = dogNameInput!.value
+  const dogBreed = dogBreedInput!.value
+  const dogDob = dogDobInput!.value
 
-async function addToDb() {
-  const firstName: string = firstNameInp!.value
-  const lastName: string = lastNameInp!.value
-  const noOfCats: number = Number(noOfCatsInp!.value)
+  try {
+    const dogRef = await addDoc(collection(db, "users", user.uid, "dogs"), {
+      name: dogName,
+      breed: dogBreed,
+      dob: dogDob
+    })
 
-  await addDoc(collection(db, "users"), {
-    firstName: firstName,
-    lastName: lastName,
-    noOfCats: noOfCats,
-  })
+    console.log("Hund lagret. Document ID:", dogRef.id)
+  } catch (error) {
+    console.error("Feil ved å lagre hund:", error)
+  }
 }
