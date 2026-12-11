@@ -13,7 +13,7 @@ import {
   onAuthStateChanged
 } from "firebase/auth";
 
-import { getFirestore, collection, addDoc, doc, setDoc } from "firebase/firestore";
+import { getFirestore, collection, addDoc, doc, setDoc, getDocs, deleteDoc } from "firebase/firestore";
 
 
 const firebaseConfig = {
@@ -56,6 +56,7 @@ const registerDogBtn = document.querySelector<HTMLButtonElement>("#register-dog-
 const firstNameInp = document.querySelector<HTMLInputElement>("#first-name-inp")
 const lastNameInp = document.querySelector<HTMLInputElement>("#last-name-inp")
 
+const dogList = document.querySelector<HTMLDivElement>("#dog-list")
 
 
 /* === HENDELSESLYTTERE=== */
@@ -72,6 +73,7 @@ registerDogBtn?.addEventListener("click", registerDog)
 onAuthStateChanged(auth, (user) => {
   if (user) {
     showLoggedInView()
+    loadDogs()
   } else {
     showLoggedOutView()
   }
@@ -176,7 +178,78 @@ async function registerDog() {
     })
 
     console.log("Hund lagret. Document ID:", dogRef.id)
+    await loadDogs()
+    dogNameInput!.value = ""
+    dogBreedInput!.value = ""
+    dogDobInput!.value = ""
+
   } catch (error) {
     console.error("Feil ved å lagre hund:", error)
+  }
+}
+
+async function loadDogs() {
+  const user = auth.currentUser
+
+  if (!user || !dogList) {
+    return
+  }
+
+  try {
+    const dogSnapshot = await getDocs(
+      collection(db, "users", user.uid, "dogs")
+    )
+
+    dogList.innerHTML = ""
+
+    if (dogSnapshot.empty) {
+      dogList.textContent = "Du har ikke registrert noen hunder enda."
+      return
+    }
+
+    dogSnapshot.forEach((dogDoc) => {
+      const dog = dogDoc.data()
+
+      const dogElement = document.createElement("div")
+      const dogName = document.createElement("h3")
+      const dogBreed = document.createElement("p")
+      const dogDob = document.createElement("p")
+
+      dogName.textContent = dog.name
+      dogBreed.textContent = "Rase: " + dog.breed
+      dogDob.textContent = "Fødselsdato: " + dog.dob
+
+      const deleteButton = document.createElement("button")
+      deleteButton.textContent = "slett"
+      deleteButton.addEventListener("click", () => {
+        deleteDog(dogDoc.id)
+      })
+
+      dogElement.append(dogName, dogBreed, dogDob, deleteButton)
+      dogList.appendChild(dogElement)
+    })
+
+  } catch (error) {
+    console.error("Feil ved å laste hunder:", error)
+  }
+}
+
+async function deleteDog(dogId: string) {
+  const user = auth.currentUser
+
+  if (!user) {
+    console.error("Ingen bruker for tiden logget in")
+    return
+  }
+
+  try {
+    await deleteDoc(doc(db, "users", user.uid, "dogs", dogId))
+
+    console.log("Sletting av hund vellykket")
+
+    await loadDogs()
+
+  } catch (error) {
+    console.error("Feil ved å slette hund:", error)
   }
 }
